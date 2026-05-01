@@ -33,6 +33,9 @@ pybind11::dict config() {
 #ifdef ARB_HIP_ENABLED
     dict[pybind11::str("gpu")]     = pybind11::str("hip");
 #endif
+#ifdef ARB_MUSA_ENABLED
+    dict[pybind11::str("gpu")]     = pybind11::str("musa");
+#endif
 #ifndef ARB_GPU_ENABLED
     dict[pybind11::str("gpu")]     = pybind11::none();
 #endif

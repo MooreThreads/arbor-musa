@@ -216,6 +216,9 @@ std::string get_arbor_config_str() {
     #ifdef ARB_HIP_ENABLED
         config_str += std::string("hip=true, ");
     #endif
+    #ifdef ARB_MUSA_ENABLED
+        config_str += std::string("musa=true, ");
+    #endif
     #ifndef ARB_GPU_ENABLED
         config_str += std::string("gpu=false, ");
     #endif

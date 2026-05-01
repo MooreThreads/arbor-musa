@@ -79,7 +79,7 @@ enabled) must be present in the target directory.""",
         "--gpu",
         metavar="gpu",
         default=config["gpu"] if config["gpu"] else "none",
-        choices=["none", "cuda", "hip", "cuda-clang"],
+        choices=["none", "cuda", "hip", "cuda-clang", "musa"],
         help="Enable GPU support",
     )
 
@@ -174,6 +174,14 @@ elif gpu == "hip":
 add_compile_definitions(ARB_HIP)
 add_compile_definitions(ARB_HAVE_GPU)
 add_compile_options(-xhip --amdgpu-target=gfx906 --amdgpu-target=gfx900)
+"""
+elif gpu == "musa":
+    gpu_support = """
+add_compile_definitions(ARB_MUSA)
+add_compile_definitions(ARB_HAVE_GPU)
+find_path(MUSA_TOOLKIT_ROOT NAMES include/musa.h PATHS ENV MUSA_HOME /usr/local/musa)
+include_directories(${MUSA_TOOLKIT_ROOT}/include)
+add_compile_options(--cuda-gpu-arch=mp_22)
 """
 elif gpu == "none":
     gpu_support = """
