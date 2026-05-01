@@ -33,11 +33,11 @@ bool gpu_context::has_gpu() const {
 #ifndef ARB_GPU_ENABLED
 
 void gpu_context::set_gpu() const {
-    throw arbor_exception("Arbor must be compiled with CUDA/HIP support to set a GPU.");
+    throw arbor_exception("Arbor must be compiled with CUDA/HIP/MUSA support to set a GPU.");
 }
 
 gpu_context::gpu_context(int) {
-    throw arbor_exception("Arbor must be compiled with CUDA/HIP support to select a GPU.");
+    throw arbor_exception("Arbor must be compiled with CUDA/HIP/MUSA support to select a GPU.");
 }
 
 void gpu_context::synchronize() const {

@@ -7,3 +7,7 @@
 #ifdef ARB_HIP
 #include "hip_api.hpp"
 #endif
+
+#ifdef ARB_MUSA
+#include "musa_api.hpp"
+#endif

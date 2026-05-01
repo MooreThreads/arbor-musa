@@ -91,15 +91,15 @@ std::vector<uuid> get_gpu_uuids() {
         }
 
 #ifdef ARB_HIP
-        // Build a unique string for the device and hash it, then
-        // copy the bytes of the has to uuids[i].
         auto host = get_hostname();
         if (!host) throw std::runtime_error("Can't uniquely identify GPUs on the system");
         auto uid = std::hash<std::string>{} (*host + '-' + std::to_string(props.pciBusID) + '-' + std::to_string(props.pciDeviceID));
         auto b = reinterpret_cast<const unsigned char*>(&uid);
         std::copy(b, b+sizeof(std::size_t), uuids[i].bytes.begin());
+#elif defined(ARB_MUSA)
+        auto b = reinterpret_cast<const unsigned char*>(&props.uuid);
+        std::copy(b, b+sizeof(uuid), uuids[i].bytes.begin());
 #else
-        // Copy the bytes from props.uuid to uuids[i].
         auto b = reinterpret_cast<const unsigned char*>(&props.uuid);
         std::copy(b, b+sizeof(uuid), uuids[i].bytes.begin());
 #endif

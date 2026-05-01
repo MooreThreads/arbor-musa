@@ -5,7 +5,7 @@
 
 #include <arbor/gpu/gpu_api.hpp>
 
-#if defined(__CUDACC__) || defined(__HIPCC__)
+#if defined(__CUDACC__) || defined(__HIPCC__) || defined(__MUSACC__)
 #   define HOST_DEVICE_IF_GPU __host__ __device__
 #else
 #   define HOST_DEVICE_IF_GPU

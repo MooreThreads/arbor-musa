@@ -17,7 +17,7 @@ namespace config {
 //     * false: calls to util::energy() will return -1
 //
 // has_gpu
-//     Has been compiled with CUDA/HIP back end support
+//     Has been compiled with CUDA/HIP/MUSA back end support
 
 #ifdef __linux__
 constexpr bool has_memory_measurement = true;

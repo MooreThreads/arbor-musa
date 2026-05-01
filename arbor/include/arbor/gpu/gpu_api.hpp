@@ -11,6 +11,10 @@
 #include "hip_api.hpp"
 #endif
 
+#ifdef ARB_MUSA
+#include "musa_api.hpp"
+#endif
+
 #define ARB_GPU_CHECK(api_error)                                                     \
     do {                                                                             \
         if (!api_error) {                                                            \
