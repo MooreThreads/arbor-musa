@@ -18,6 +18,12 @@ list(APPEND bench_sources
     cuda_compare_and_reduce.cu
     cuda_reduce_by_key.cu
 )
+if(ARB_WITH_CUDA_CLANG OR ARB_WITH_HIP_CLANG)
+    set_source_files_properties(cuda_compare_and_reduce.cu cuda_reduce_by_key.cu PROPERTIES LANGUAGE CXX)
+elseif(ARB_WITH_MUSA)
+    set_source_files_properties(cuda_compare_and_reduce.cu cuda_reduce_by_key.cu
+        PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-mtgpu;-x;cuda;${MUSA_ARCH_FLAGS}")
+endif()
 endif()
 
 # Build benches.

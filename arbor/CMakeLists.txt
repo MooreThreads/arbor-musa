@@ -112,6 +112,8 @@ if(ARB_WITH_NVCC OR ARB_WITH_CUDA_CLANG)
     target_include_directories(arbor-private-headers INTERFACE ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES})
 elseif(ARB_WITH_HIP_CLANG)
     target_include_directories(arbor-private-headers INTERFACE)
+elseif(ARB_WITH_MUSA)
+    target_include_directories(arbor-private-headers INTERFACE ${MUSA_INCLUDE_DIRS})
 endif()
 
 install(TARGETS arbor-private-headers EXPORT arbor-targets)
@@ -129,6 +131,20 @@ set_source_files_properties(${arbor-builtin-mechanisms} DIRECTORY ${CMAKE_CURREN
 if(ARB_WITH_CUDA_CLANG OR ARB_WITH_HIP_CLANG)
     set_source_files_properties(${arbor_sources} DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTIES LANGUAGE CXX)
     set_source_files_properties(${arbor-builtin-mechanisms} DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTIES LANGUAGE CXX)
+elseif(ARB_WITH_MUSA)
+    # For MUSA: set .cu files to CXX language and add mcc GPU compilation flags
+    foreach(src ${arbor_sources})
+        if(src MATCHES "\\.cu$")
+            set_source_files_properties(${src} DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+                PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-mtgpu;-x;cuda;${MUSA_ARCH_FLAGS}")
+        endif()
+    endforeach()
+    foreach(src ${arbor-builtin-mechanisms})
+        if(src MATCHES "\\.cu$")
+            set_source_files_properties(${src} DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+                PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-mtgpu;-x;cuda;${MUSA_ARCH_FLAGS}")
+        endif()
+    endforeach()
 endif()
 
 # Library target:
@@ -140,6 +156,11 @@ target_link_libraries(arbor PUBLIC arbor-public-deps arbor-public-headers)
 if(ARB_WITH_CUDA_CLANG)
     target_link_libraries(arbor PRIVATE ${CUDA_LIBRARIES})
     target_link_libraries(arbor PUBLIC  ${CUDA_LIBRARIES})
+endif()
+
+if(ARB_WITH_MUSA)
+    target_link_libraries(arbor PRIVATE ${MUSA_RUNTIME_LIBRARY})
+    target_link_libraries(arbor PUBLIC  ${MUSA_RUNTIME_LIBRARY})
 endif()
 
 set_target_properties(arbor PROPERTIES CUDA_RESOLVE_DEVICE_SYMBOLS ON)

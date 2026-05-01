@@ -56,6 +56,9 @@ endif()
 if(ARB_WITH_HIP_CLANG)
     list(APPEND arb_features HIP)
 endif()
+if(ARB_WITH_MUSA)
+    list(APPEND arb_features MUSA)
+endif()
 
 string(TOUPPER "${CMAKE_BUILD_TYPE}" arb_config_str)
 

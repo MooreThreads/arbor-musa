@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.0.0)
+cmake_minimum_required(VERSION 3.18)
 include(CMakeDependentOption)
 include(CheckIPOSupported)
 
@@ -95,7 +95,7 @@ mark_as_advanced(FORCE ARB_BACKTRACE)
 # Specify GPU build type
 
 set(ARB_GPU "none" CACHE STRING "GPU backend and compiler configuration")
-set_property(CACHE PROPERTY STRINGS "none" "cuda" "cuda-clang" "hip")
+set_property(CACHE PROPERTY STRINGS "none" "cuda" "cuda-clang" "hip" "musa")
 if(NOT ARB_GPU STREQUAL "none")
     set(ARB_USE_GPU_DEP ON)
 endif()
@@ -185,12 +185,13 @@ elseif(ARB_GPU STREQUAL "cuda-clang")
     enable_language(CUDA)
 elseif(ARB_GPU STREQUAL "hip")
     set(ARB_WITH_HIP_CLANG TRUE)
-    # Specify AMD architecture using a (user provided) list.
-    # Note: CMake native HIP architectures are introduced with version 3.21.
     set(ARB_HIP_ARCHITECTURES gfx906 gfx900 CACHE STRING "AMD offload architectures (semicolon separated)")
+elseif(ARB_GPU STREQUAL "musa")
+    set(ARB_WITH_MUSA TRUE)
+    set(ARB_MUSA_ARCHITECTURES "22" CACHE STRING "MUSA GPU architectures (mp_XX, e.g. 22 for S4000, 31 for S5000)")
 endif()
 
-if(ARB_WITH_NVCC OR ARB_WITH_CUDA_CLANG OR ARB_WITH_HIP_CLANG)
+if(ARB_WITH_NVCC OR ARB_WITH_CUDA_CLANG OR ARB_WITH_HIP_CLANG OR ARB_WITH_MUSA)
     set(ARB_WITH_GPU TRUE)
 endif()
 
@@ -452,7 +453,8 @@ else()
 endif()
 
 try_compile(arb_can_compile_cxx
-            SOURCES ${PROJECT_SOURCE_DIR}/cmake/dummy.cpp
+            ${CMAKE_BINARY_DIR}
+            ${PROJECT_SOURCE_DIR}/cmake/dummy.cpp
             COMPILE_DEFINITIONS ${ARB_CXX_FLAGS_TARGET_FULL_CPU})
 if(NOT arb_can_compile_cxx)
   message(FATAL_ERROR "Cannot compile a trivial CXX program using the final compiler flags: ${ARB_CXX_FLAGS_TARGET_FULL_CPU}")
@@ -587,6 +589,28 @@ if(ARB_WITH_GPU)
         set(clang_options_ -DARB_HIP -xhip ${HIP_ARCH_STR})
         target_compile_options(arbor-private-deps INTERFACE $<$<COMPILE_LANGUAGE:CXX>:${clang_options_}>)
         target_compile_options(arborenv-private-deps INTERFACE $<$<COMPILE_LANGUAGE:CXX>:${clang_options_}>)
+    elseif(ARB_WITH_MUSA)
+        find_path(MUSA_TOOLKIT_ROOT
+            NAMES include/musa.h
+            PATHS ENV MUSA_HOME /usr/local/musa
+            DOC "MUSA SDK root directory")
+        if(NOT MUSA_TOOLKIT_ROOT)
+            message(FATAL_ERROR "MUSA SDK not found. Set MUSA_HOME.")
+        endif()
+        set(MUSA_INCLUDE_DIRS "${MUSA_TOOLKIT_ROOT}/include")
+        find_program(MUSA_MCC_EXECUTABLE NAMES mcc
+            PATHS "${MUSA_TOOLKIT_ROOT}/bin" DOC "MUSA mcc compiler")
+        find_library(MUSA_RUNTIME_LIBRARY NAMES musart
+            PATHS "${MUSA_TOOLKIT_ROOT}/lib" DOC "MUSA runtime library")
+
+        list(TRANSFORM ARB_MUSA_ARCHITECTURES PREPEND "--cuda-gpu-arch=mp_" OUTPUT_VARIABLE MUSA_ARCH_FLAGS)
+        string(REPLACE ";" " " MUSA_ARCH_STR "${MUSA_ARCH_FLAGS}")
+
+        target_compile_definitions(arbor-private-deps INTERFACE ARB_MUSA)
+        target_compile_definitions(arborenv-private-deps INTERFACE ARB_MUSA)
+        target_include_directories(arbor-private-deps INTERFACE ${MUSA_INCLUDE_DIRS})
+        target_include_directories(arborenv-private-deps INTERFACE ${MUSA_INCLUDE_DIRS})
+        message(STATUS "MUSA SDK: ${MUSA_TOOLKIT_ROOT}, mcc: ${MUSA_MCC_EXECUTABLE}, arch: ${MUSA_ARCH_STR}")
     endif()
 endif()
 
@@ -622,7 +646,7 @@ endif()
 # Random number creation
 # -----------------------------------------------
 
-if(ARB_USE_GPU_RNG AND (ARB_WITH_NVCC OR ARB_WITH_CUDA_CLANG))
+if(ARB_USE_GPU_RNG AND (ARB_WITH_NVCC OR ARB_WITH_CUDA_CLANG OR ARB_WITH_MUSA))
     set(ARB_USE_GPU_RNG_IMPL TRUE)
 else()
     set(ARB_USE_GPU_RNG_IMPL FALSE)
@@ -746,8 +770,13 @@ set(arborio_add_import_libs)
 
 if(ARB_WITH_GPU)
     set(arbor_override_import_lang CXX)
-    set(arbor_add_import_libs ${CUDA_LIBRARIES})
-    set(arborenv_add_import_libs ${CUDA_LIBRARIES})
+    if(ARB_WITH_MUSA)
+        set(arbor_add_import_libs ${MUSA_RUNTIME_LIBRARY})
+        set(arborenv_add_import_libs ${MUSA_RUNTIME_LIBRARY})
+    else()
+        set(arbor_add_import_libs ${CUDA_LIBRARIES})
+        set(arborenv_add_import_libs ${CUDA_LIBRARIES})
+    endif()
 endif()
 
 # (We remove old generated one so that the generation happens every time we run cmake.)

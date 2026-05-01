@@ -174,6 +174,12 @@ endif()
 
 if(ARB_WITH_CUDA_CLANG OR ARB_WITH_HIP_CLANG)
     set_source_files_properties(${unit_sources} PROPERTIES LANGUAGE CXX)
+elseif(ARB_WITH_MUSA)
+    foreach(src ${unit_sources})
+        if(src MATCHES "\\.cu$")
+            set_source_files_properties(${src} PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-mtgpu;-x;cuda;${MUSA_ARCH_FLAGS}")
+        endif()
+    endforeach()
 endif()
 
 add_executable(unit EXCLUDE_FROM_ALL ${unit_sources})
