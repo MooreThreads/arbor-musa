@@ -1,19 +1,56 @@
-[![ci](https://github.com/arbor-sim/arbor/actions/workflows/test-matrix.yml/badge.svg)](https://github.com/arbor-sim/arbor/actions/workflows/test-matrix.yml)
-[![pip](https://github.com/arbor-sim/arbor/actions/workflows/test-pip.yml/badge.svg)](https://github.com/arbor-sim/arbor/actions/workflows/test-pip.yml)
-[![pythonwheels](https://github.com/arbor-sim/arbor/actions/workflows/build-pip-wheels.yml/badge.svg)](https://github.com/arbor-sim/arbor/actions/workflows/build-pip-wheels.yml)
-[![gitpod](https://img.shields.io/badge/Gitpod-Ready--to--Code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/arbor-sim/arbor)
-[![docs](https://readthedocs.org/projects/arbor/badge/?version=latest)](https://docs.arbor-sim.org/en/latest/)
-[![gitter](https://badges.gitter.im/arbor-sim/community.svg)](https://gitter.im/arbor-sim/community)
-[![CodeQL](https://github.com/arbor-sim/arbor/actions/workflows/codeql.yml/badge.svg?branch=master)](https://github.com/arbor-sim/arbor/actions/workflows/codeql.yml)
+# arbor-musa
 
-# Arbor Library
+arbor-musa is maintained by Moore Threads as a MUSA adaptation of Arbor, a multicompartment neural network simulation library with C++, Python, and GPU backend support.
 
-[Arbor](https://arbor-sim.org) is a library for implementing performance portable network simulations of multi-compartment neuron models.
+## Source Lineage
 
-An installation guide and library documentation are available online at [docs.arbor-sim.org](http://docs.arbor-sim.org).
+- Upstream repository: https://github.com/arbor-sim/arbor
+- Inherited source version: v0.13.0-dev
+- Upstream baseline commit: `b05c3ec2802cd11d71c1a216e28b65cc4ae4f0ad`
+- MUSA migration ref: `origin/musa-arbor`
+- MUSA migration commit: `423179996285a767732c427fc69c2af94990d5f5`
 
-[Submit a ticket](https://github.com/arbor-sim/arbor/issues) or [join Gitter](https://gitter.im/arbor-sim/community) or [Matrix](https://matrix.to/#/#arbor-sim_community:gitter.im) if you have any questions or need help.
+## MUSA Adaptation
 
-### Citing Arbor
+- adds musa as an ARB_GPU backend option in the CMake configuration
+- adds MUSA compiler, runtime, and generated mechanism handling for GPU builds
+- retains inherited CUDA, HIP, CPU, Python, documentation, examples, and tests
 
-The Arbor introductory paper and entry on Zenodo can be cited, see [CITATION.bib](CITATION.bib). Please refer to [our documentation](https://docs.arbor-sim.org/en/latest/index.html#citing-arbor) for more information.
+The repository preserves the inherited upstream source structure unless a file is part of the MUSA adaptation. CUDA, CPU, Python, examples, tests, documentation, and third-party source material are retained so the published tree remains a complete source distribution.
+
+## Dependencies
+
+- CMake
+- C++ compiler
+- Python tooling when building Python bindings
+- MUSA SDK with mcc
+
+Install project-specific dependencies according to the inherited build files and use a MUSA SDK environment when building MUSA targets.
+
+## Build
+
+```bash
+cmake -S . -B build -DARB_GPU=musa -DCMAKE_CXX_COMPILER=/usr/local/musa/bin/mcc
+cmake --build build
+```
+
+These commands describe the static source build entry points. This publication workflow did not run a build or runtime test.
+
+## Basic Usage
+
+- link Arbor libraries as in upstream Arbor
+- configure with ARB_GPU=musa for Moore Threads GPU builds
+
+## Repository Layout
+
+- arbor, arborio, modcc: inherited library source
+- cmake: backend selection and compiler integration
+- python: optional Python package source
+
+## Contributing
+
+Contributions should keep MUSA-specific changes clearly scoped, preserve upstream attribution, and avoid removing inherited platform support unless a change is explicitly agreed for this fork.
+
+## Attribution and License
+
+This project is derived from Arbor at the source version and baseline listed above. Upstream copyright and notice material is retained in the source tree. See [LICENSE](LICENSE) for the Moore Threads license declaration for this MUSA adaptation and the inherited source license terms.
